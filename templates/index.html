@@ -1,0 +1,43 @@
+{% extends "base_template.html" %}
+
+{% block title %}
+    <title>Flower Shop</title>
+{% endblock %}
+
+{% block content %}
+<h1 class="text-center">Welcome to the Flower Shop!</h1>
+
+{% if alert_message.status == 'success' %}
+    <div class="alert alert-success" role="alert">
+        {{ alert_message.message }}
+    </div>
+{% elif alert_message.status == 'error' %}
+    <div class="alert alert-danger" role="alert">
+        {{ alert_message.message }}
+    </div>
+{% endif %}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th scope="col">#</th>
+            <th scope="col">Name</th>
+            <th scope="col">Price</th>
+            <th scope="col">Place</th>
+            <th scope="col">Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for flower in flowers %}
+        <tr>
+            <th scope="row">{{ loop.index }}</th>
+            <td>{{ flower.name }}</td>
+            <td>${{ flower.price }}</td>
+            <td>{{ flower.place }}</td>
+            <td>{{ flower.description }}</td>
+            <td><a href="{{ url_for('buy_flower', flower_id=flower.id) }}" class="btn btn-primary">Buy</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+
+{% endblock %}
