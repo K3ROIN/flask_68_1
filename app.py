@@ -61,13 +61,15 @@ def store():
     
     # return redirect(url_for('home'))
 
-@app.route('/about', methods=['GET'])
+@app.route('/', methods=['GET'])
 def index():
     conn = mysql.connector.connect(**DB_CONFIG)
-    cursor = conn.cursor()
+    cursor = conn.cursor(dictionary=True)
 
     cursor.execute("SELECT * FROM flowers")
     flowers = cursor.fetchall()
+
+    print(flowers)
 
     cursor.close()
     conn.close()
@@ -77,8 +79,8 @@ def index():
             'status': session['alert_status'],
             'message': session['alert_message']
         }
-        def session['alert_status']
-        def session['alert_message']
+        del session['alert_status']
+        del session['alert_message']
     else:
         alert_message = {
             'status': None,
@@ -86,6 +88,70 @@ def index():
         }
 
     return render_template('index.html', flowers=flowers, alert_message=alert_message)
+
+@app.route('/eddit/<int:flower_id>', methods=['GET'])
+def edit(flower_id):
+    conn = mysql.connector.connect(**DB_CONFIG)
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("SELECT * FROM flowers WHERE flower_id = %s", (flower_id,))
+    flower = cursor.fetchone()
+
+    cursor.close()
+    conn.close()
+
+    if not flower:
+        session['alert_status'] = 'error'
+        session['alert_message'] = 'Flower not found.'
+        return redirect('/')
+
+    return render_template('edit.html', flower=flower)
+
+@app.route('/update/<int:flower_id>', methods=['POST'])
+def update(flower_id):
+    if request.method == 'POST':
+        flower_name = request.form['flowerName']
+        flower_price = float(request.form['flowerPrice'])
+        flower_place = request.form['flowerPlace']
+        flower_description = request.form['flowerDescription']
+
+        conn = mysql.connector.connect(**DB_CONFIG)
+        cursor = conn.cursor()
+
+        query = """
+            UPDATE flowers 
+            SET flower_name = %s, flower_price = %s, flower_place = %s, flower_description = %s 
+            WHERE flower_id = %s
+        """
+        cursor.execute(query, (flower_name, flower_price, flower_place, flower_description, flower_id))
+
+        conn.commit()
+        cursor.close()
+        conn.close()
+
+        session['alert_status'] = 'success'
+        session['alert_message'] = 'Flower updated successfully!'
+        return redirect('/')
+    else:
+        session['alert_status'] = 'error'
+        session['alert_message'] = 'Invalid request method.'
+        return redirect('/')
+    
+@app.route('/delete/<int:flower_id>', methods=['GET'])
+def delete(flower_id):
+    conn = mysql.connector.connect(**DB_CONFIG)
+    cursor = conn.cursor(dictionary=True)
+
+    query = "DELETE FROM flowers WHERE flower_id = %s"
+    cursor.execute(query, (flower_id,))
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+    session['alert_status'] = 'success'
+    session['alert_message'] = 'Flower deleted successfully!'
+    return redirect('/')
 
 if __name__ == '__main__':
     # app.run() # production

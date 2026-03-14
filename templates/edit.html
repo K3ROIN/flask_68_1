@@ -1,0 +1,42 @@
+{% extends "base_template.html" %}
+
+{% block title %}
+    <title>Edit Page</title>
+{% endblock %}
+
+{% block content %}
+<h1 class="text-center">Edit Page</h1>
+<form action="{{ url_for('update', flower_id=flower.flower_id) }}" method="POST">
+  <div class="mb-3">
+        <label for="flowerName" class="form-label">Flower Name</label>
+        <input type="text" class="form-control" id="flowerName" 
+        name="flowerName" placeholder="Enter flower name" value="{{ flower.flower_name }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="flowerPrice" class="form-label">Flower Price</label>
+        <input type="number" class="form-control" id="flowerPrice"
+        name="flowerPrice" placeholder="Enter flower price" 
+            step="0.01" value="{{ flower.flower_price }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="flowerPlace" class="form-label">Flower Place</label>
+        <select class="form-select" id="flowerPlace" name="flowerPlace"
+            required>
+            <option value="lotus" {% if flower.flower_place == 'lotus' %}selected{% endif %}>Lotus</option>
+            <option value="bigc" {% if flower.flower_place == 'bigc' %}selected{% endif %}>Big C</option>
+            <option value="makro" {% if flower.flower_place == 'makro' %}selected{% endif %}>Makro</option>
+            <option value="top" {% if flower.flower_place == 'top' %}selected{% endif %}>Top</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="flowerDescription" class="form-label">Flower Description</label>
+        <textarea class="form-control" id="flowerDescription" 
+        name="flowerDescription" rows="5" 
+            placeholder="Enter flower description">{{ flower.flower_description }}</textarea>
+    </div>
+    <div class="mb-3">
+        <button type="submit" class="btn btn-primary">Create Flower</button>
+    </div>
+</form>
+
+{% endblock %}

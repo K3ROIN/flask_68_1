@@ -35,9 +35,13 @@
             <td>${{ flower.price }}</td>
             <td>{{ flower.place }}</td>
             <td>{{ flower.description }}</td>
-            <td><a href="{{ url_for('buy_flower', flower_id=flower.id) }}" class="btn btn-primary">Buy</a></td>
+            <td><a href="{{ url_for('edit', flower_id=flower.id) }}"
+                class="btn btn-warning">Edit</a></td>
+            <td><a href="{{ url_for('delete', flower_id=flower.id) }}"
+                class="btn btn-danger">Delete</a></td>
         </tr>
         {% endfor %}
     </tbody>
+</table>
 
 {% endblock %}
